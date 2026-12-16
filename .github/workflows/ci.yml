@@ -1,4 +1,4 @@
-name: Build and Test or Release
+name: Build and Test and Release
 
 on:
   push:
