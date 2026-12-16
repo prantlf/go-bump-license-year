@@ -15,7 +15,7 @@ import (
 	"github.com/prantlf/go-osutil"
 )
 
-const version = "0.2.1"
+const version = "1.0.0"
 
 const usage = `Bumps the last year in the license text in LICENSE and README.md files.
 

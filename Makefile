@@ -1,6 +1,6 @@
 GOFLAGS=
 ifeq (1,${RELEASE})
-	GOFLAGS:=$(GOFLAGS) -trimpath -ldflags "-s -w"
+	GOFLAGS:=$(GOFLAGS) -buildvcs=false -trimpath -ldflags "-s -w"
 endif
 EXE:=$(shell go env GOEXE)
 
