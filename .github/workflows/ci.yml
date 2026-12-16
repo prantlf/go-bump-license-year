@@ -179,5 +179,7 @@ jobs:
       with:
         name: bump-license-year
     - uses: prantlf/finish-release-action@v2
+      with:
+        name: bump-license-year
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
