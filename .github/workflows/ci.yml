@@ -36,28 +36,6 @@ jobs:
       with:
         extra: man
 
-  linux-arm:
-    needs:
-      - linux
-    runs-on: ubuntu-26.04-arm
-    steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-go@v7
-      with:
-        go-version-file: go.mod
-    - uses: prantlf/unshelve-changes-action@v3
-      if: ${{ needs.linux.outputs.changed == 'true' }}
-      with:
-        files: ${{ needs.linux.outputs.changed-files }}
-        discard-shelf: false
-    # - run: sudo apt-get update && sudo apt-get install -y libpcre2-dev
-    - run: make RELEASE=1
-    - if: ${{ needs.linux.outputs.changed == 'true' }}
-      uses: prantlf/shelve-output-action@v4
-      with:
-        arch: arm64
-        extra: man
-
   linux-riscv:
     needs:
       - linux
@@ -81,37 +59,13 @@ jobs:
         arch: riscv64
         extra: man
 
-  macos-arm:
-    needs:
-      - linux
-    runs-on: macos-latest
-    steps:
-    - uses: actions/checkout@v7
-    - run: brew install pcre2
-    - uses: actions/setup-go@v7
-      with:
-        go-version-file: go.mod
-    - uses: prantlf/unshelve-changes-action@v3
-      if: ${{ needs.linux.outputs.changed == 'true' }}
-      with:
-        files: ${{ needs.linux.outputs.changed-files }}
-        discard-shelf: false
-    - run: make RELEASE=1
-    - uses: prantlf/shelve-output-action@v4
-      if: ${{ needs.linux.outputs.changed == 'true' }}
-      with:
-        arch: arm64
-        extra: man
-
   release:
     permissions:
       actions: write
       contents: write
     needs:
       - linux
-      - linux-arm
       - linux-riscv
-      - macos-arm
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
