@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - test
     tags-ignore:
       - '**'
     paths-ignore:
@@ -36,7 +37,6 @@ jobs:
         extra: man
 
   linux-arm:
-    if: ${{ github.ref_name == 'master' && needs.linux.outputs.changed == 'true' }}
     needs:
       - linux
     runs-on: ubuntu-26.04-arm
@@ -51,7 +51,7 @@ jobs:
         files: ${{ needs.linux.outputs.changed-files }}
         discard-shelf: false
     # - run: sudo apt-get update && sudo apt-get install -y libpcre2-dev
-    - run: make build RELEASE=1
+    - run: make RELEASE=1
     - if: ${{ needs.linux.outputs.changed == 'true' }}
       uses: prantlf/shelve-output-action@v4
       with:
@@ -59,7 +59,6 @@ jobs:
         extra: man
 
   linux-riscv:
-    if: ${{ github.ref_name == 'master' && needs.linux.outputs.changed == 'true' }}
     needs:
       - linux
     runs-on: ubuntu-latest
@@ -75,17 +74,17 @@ jobs:
         discard-shelf: false
     - run: |
         docker run --rm --platform linux/riscv64 -v "$PWD:/src" -w /src golang:1.25-trixie \
-          sh -c "apt-get update && apt-get install -y libpcre2-dev && make build RELEASE=1"
+          sh -c "apt-get update && apt-get install -y libpcre2-dev && make RELEASE=1"
     - uses: prantlf/shelve-output-action@v4
       if: ${{ needs.linux.outputs.changed == 'true' }}
       with:
         arch: riscv64
         extra: man
 
-  macos:
+  macos-arm:
     needs:
       - linux
-    runs-on: macos-15-intel
+    runs-on: macos-latest
     steps:
     - uses: actions/checkout@v7
     - run: brew install pcre2
@@ -101,61 +100,10 @@ jobs:
     - uses: prantlf/shelve-output-action@v4
       if: ${{ needs.linux.outputs.changed == 'true' }}
       with:
-        extra: man
-
-  macos-arm:
-    if: ${{ github.ref_name == 'master' && needs.linux.outputs.changed == 'true' }}
-    needs:
-      - linux
-    runs-on: macos-latest
-    steps:
-    - uses: actions/checkout@v7
-    - run: brew install pcre2
-    - uses: actions/setup-go@v7
-      with:
-        go-version-file: go.mod
-    - uses: prantlf/unshelve-changes-action@v3
-      if: ${{ needs.linux.outputs.changed == 'true' }}
-      with:
-        files: ${{ needs.linux.outputs.changed-files }}
-        discard-shelf: false
-    - run: make build RELEASE=1
-    - uses: prantlf/shelve-output-action@v4
-      if: ${{ needs.linux.outputs.changed == 'true' }}
-      with:
         arch: arm64
         extra: man
 
-  windows:
-    needs:
-      - linux
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: msys2 {0}
-    steps:
-    - uses: actions/checkout@v7
-    - uses: msys2/setup-msys2@v2
-      with:
-        msystem: UCRT64
-        path-type: inherit
-        install: make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pcre2 mingw-w64-ucrt-x86_64-pkgconf
-    - uses: actions/setup-go@v7
-      with:
-        go-version-file: go.mod
-    - uses: prantlf/unshelve-changes-action@v3
-      if: ${{ needs.linux.outputs.changed == 'true' }}
-      with:
-        files: ${{ needs.linux.outputs.changed-files }}
-        discard-shelf: false
-    - run: make build RELEASE=1
-    - uses: prantlf/shelve-output-action@v4
-      if: ${{ needs.linux.outputs.changed == 'true' }}
-      with:
-        os: windows
-
   release:
-    if: ${{ github.ref_name == 'master' && needs.linux.outputs.changed == 'true' }}
     permissions:
       actions: write
       contents: write
@@ -163,9 +111,7 @@ jobs:
       - linux
       - linux-arm
       - linux-riscv
-      - macos
       - macos-arm
-      - windows
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
@@ -173,6 +119,3 @@ jobs:
       with:
         files: ${{ needs.linux.outputs.changed-files }}
     - uses: prantlf/unshelve-output-action@v8
-    - uses: prantlf/finish-release-action@v2
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
