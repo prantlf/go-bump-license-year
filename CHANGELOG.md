@@ -1,5 +1,11 @@
 # Changes
 
+## [1.0.3](https://github.com/prantlf/go-bump-license-year/compare/v1.0.2...v1.0.3) (2026-12-16)
+
+### Bug Fixes
+
+* Set asset base name properly ([124e2f1](https://github.com/prantlf/go-bump-license-year/commit/124e2f104195bf8c2258d7428883f0eff60ac1dd))
+
 ## [1.0.2](https://github.com/prantlf/go-bump-license-year/compare/v1.0.1...v1.0.2) (2026-12-16)
 
 ### Bug Fixes
